@@ -3,7 +3,7 @@
 **CS4135 Data Science Technologies – Semester Project**
 Asia Tahir · Malaika Malik
 
-Will a new indie game on Steam become a hit? This project predicts it from information on the game's Steam store page: price, languages, platforms, screenshots, trailers, genres, community tags, PC requirements, description and the studio's history.
+Will a new indie game on Steam become a hit? This project predicts it from information on the game's Steam store page: price, languages, platforms, screenshots, trailers, genres, community tags, PC requirements, description and whether the developer published the game itself.
 
 A **hit** = at least **500 user reviews** with at least **80% positive**. Reviews are used only to build this label, never as model inputs.
 
