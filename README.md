@@ -14,7 +14,7 @@ A **hit** = at least **500 user reviews** with at least **80% positive**. Review
 ## Project structure
 
 ```
-indie-hit-predictor/
+Indie-game-hit-predictor/
 ├── README.md
 ├── GETTING_STARTED.md            step-by-step: GitHub, Google Colab, who runs what
 ├── requirements.txt
@@ -46,7 +46,7 @@ No logins, CAPTCHAs or paywalls are touched. Developer and publisher names are r
 
 Everything runs in **Google Colab** (free, in the browser, nothing to install). See `GETTING_STARTED.md` for screenshots-free, click-by-click steps.
 
-1. Put the project folder `indie-hit-predictor` in Google Drive under `MyDrive/` (one member shares it with the other).
+1. Put the project folder `Indie-game-hit-predictor` in Google Drive under `MyDrive/` (one member shares it with the other).
 2. Run the notebooks **in this order** (in Colab: *File → Upload notebook*, then *Runtime → Run all*):
 
 | Step | Notebook | Run time | Produces |

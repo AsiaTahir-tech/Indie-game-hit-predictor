@@ -8,10 +8,10 @@ For Asia and Malaika. Do the parts in order. Total hands-on time is about 1 hour
 
 1. Both of you: make a free account at **github.com** (Sign up) if you do not have one. Tell each other your usernames.
 2. Asia: sign in, click the **+** at the top right → **New repository**.
-3. Repository name: `indie-hit-predictor`. Choose **Public** (or Private and later add your instructor). Tick **Add a README file**. Click **Create repository**.
+3. Repository name: `Indie-game-hit-predictor`. Choose **Public** (or Private and later add your instructor). Tick **Add a README file**. Click **Create repository**.
 4. Add Malaika: in the repository click **Settings** → **Collaborators** → **Add people** → type Malaika's username → **Add**.
 5. Malaika: open the invitation email from GitHub (or github.com/notifications) and click **Accept invitation**.
-6. Copy the repository link (for example `https://github.com/asia-tahir/indie-hit-predictor`) and put it in section 7 of the proposal.
+6. Copy the repository link (for example `https://github.com/AsiaTahir-tech/Indie-game-hit-predictor`) and put it in section 7 of the proposal.
 
 ### How to upload (commit) files without installing anything
 1. Open the repository on github.com → open the folder you want (or stay at the top) → **Add file** → **Upload files**.
@@ -43,10 +43,10 @@ Always upload notebooks **after running them** (in Colab: *File → Download →
 
 Using one shared folder means files made by one of you appear for the other automatically.
 
-1. Asia: open **drive.google.com** → **New** → **Folder** → name it exactly `indie-hit-predictor`.
+1. Asia: open **drive.google.com** → **New** → **Folder** → name it exactly `Indie-game-hit-predictor`.
 2. Inside it, create the folders `data`, then inside `data` create `raw` and `clean`. (The notebooks also create any missing folders themselves.)
-3. Right-click the `indie-hit-predictor` folder → **Share** → add Malaika's Gmail as **Editor**.
-4. Malaika: in Google Drive open **Shared with me** → right-click `indie-hit-predictor` → **Organize** → **Add shortcut** → choose **My Drive**. This puts it at `MyDrive/indie-hit-predictor`, where the notebooks look for it.
+3. Right-click the `Indie-game-hit-predictor` folder → **Share** → add Malaika's Gmail as **Editor**.
+4. Malaika: in Google Drive open **Shared with me** → right-click `Indie-game-hit-predictor` → **Organize** → **Add shortcut** → choose **My Drive**. This puts it at `MyDrive/Indie-game-hit-predictor`, where the notebooks look for it.
 
 ---
 
