@@ -1,2 +1,99 @@
-# Indie-game-hit-predictor
-Indie Game Hit Predictor – predicting whether an indie game on Steam becomes a hit. Semester Project for CS4135 Data Science Technologies.
+# Indie Game Hit Predictor
+
+**CS4135 Data Science Technologies – Semester Project**
+Asia Tahir · Malaika Malik
+
+Will a new indie game on Steam become a hit? This project predicts it from information on the game's Steam store page: price, languages, platforms, screenshots, trailers, genres, community tags, PC requirements, description and the studio's history.
+
+A **hit** = at least **500 user reviews** with at least **80% positive**. Reviews are used only to build this label, never as model inputs.
+
+> Data comes from the Steam Store and SteamSpy. This is a student project and is not endorsed by or affiliated with Valve or Steam.
+
+---
+
+## Project structure
+
+```
+indie-hit-predictor/
+├── README.md
+├── GETTING_STARTED.md            step-by-step: GitHub, Google Colab, who runs what
+├── requirements.txt
+├── scraper/
+│   ├── 01_steamspy_scraper.ipynb     Malaika – SteamSpy API (indie list, tags, review counts)
+│   └── 02_steam_store_scraper.ipynb  Asia    – Steam Store hidden JSON API (store page data)
+├── data/
+│   ├── raw/                      raw scraped CSVs (created by the scrapers)
+│   └── clean/                    indie_games_clean.csv (created by the cleaning notebook)
+├── notebooks/
+│   ├── 03_data_cleaning.ipynb    Asia
+│   ├── 04_eda.ipynb              Malaika
+│   └── 05_model_training.ipynb   Asia (sections 1–5, 9) + Malaika (sections 6–8, 10)
+├── model/
+│   └── indie_hit_model.joblib    saved final model (created by notebook 05)
+└── results/                      comparison tables and the interactive Plotly chart
+```
+
+## Data sources
+
+| Source | What we collect | Limits we respect |
+| --- | --- | --- |
+| [SteamSpy API](https://steamspy.com/api.php) | List of all indie games; per-game community tags, languages, positive/negative review counts | robots.txt allows all; 1 request per second; each game requested once |
+| Steam Store `store.steampowered.com/api/appdetails` (the JSON API behind store pages) | Type, release date, price, platforms, languages, categories, genres, screenshots, trailers, achievements, age rating, descriptions, minimum PC requirements | `/api/` not disallowed in robots.txt; 1 request every 1.5 s; Steam Web API terms (100,000 calls/day) |
+
+No logins, CAPTCHAs or paywalls are touched. Developer and publisher names are replaced by a SHA-256 hash in the scraper, so **no personal data is stored**.
+
+## How to run
+
+Everything runs in **Google Colab** (free, in the browser, nothing to install). See `GETTING_STARTED.md` for screenshots-free, click-by-click steps.
+
+1. Put the project folder `indie-hit-predictor` in Google Drive under `MyDrive/` (one member shares it with the other).
+2. Run the notebooks **in this order** (in Colab: *File → Upload notebook*, then *Runtime → Run all*):
+
+| Step | Notebook | Run time | Produces |
+| --- | --- | --- | --- |
+| 1 | `scraper/01_steamspy_scraper.ipynb` | ~1.5 h | `data/raw/appids_sample.csv`, `data/raw/steamspy_raw.csv` |
+| 2 | `scraper/02_steam_store_scraper.ipynb` (can start as soon as `appids_sample.csv` exists) | ~2 h | `data/raw/steam_store_raw.csv` |
+| 3 | `notebooks/03_data_cleaning.ipynb` | < 1 min | `data/clean/indie_games_clean.csv` |
+| 4 | `notebooks/04_eda.ipynb` | ~1 min | charts, `results/tag_hit_rate_interactive.html` |
+| 5 | `notebooks/05_model_training.ipynb` | 15–30 min | `model/indie_hit_model.joblib`, `results/*.csv` |
+
+The scrapers save after every game. If Colab disconnects, run them again and they continue where they stopped.
+
+**Running locally instead of Colab:** `pip install -r requirements.txt`, then open the notebooks with Jupyter from inside their folders (`scraper/` or `notebooks/`); paths resolve to the project root automatically.
+
+## Method in short
+
+- **Cleaning:** duplicates from retries removed; inner join on `appid`; only released games of type `game`; release dates parsed from several text formats; window 2018-01-01 to 2024-06-30 (every game at least 2.5 years on sale); prices to USD; languages, RAM and storage parsed out of HTML; categories, genres and the 25 most common tags turned into yes/no columns; leaky columns removed.
+- **EDA:** imbalance and hit rate by year, distributions and skew, IQR and Z-score outlier checks (outliers kept, `log1p` in the pipeline), hit rate by price, store-page effort, genres, tags and month, Spearman correlations, interactive Plotly tag chart.
+- **Modelling:** scikit-learn pipelines; TF-IDF + Truncated SVD on the short description (feature extraction); mutual-information feature selection for LR and KNN; median vs KNN imputation compared; Logistic Regression, KNN, Random Forest and HistGradientBoosting compared with a dummy baseline; randomized search tuning; **TimeSeriesSplit (5 folds)** on 2018–2022 games and a final test on 2023–mid 2024 games; PR-AUC as main metric; threshold chosen on out-of-fold predictions; permutation importance, calibration, error analysis and limitations.
+
+## Results
+
+The model notebook prints all results and writes them to `results/`:
+- `model_comparison_before_after.csv` – every model's cross-validated PR-AUC, ROC-AUC and F1 before and after tuning
+- `imputation_comparison.csv` – median vs KNN imputation
+- `test_metrics.csv` – final scores on the future test games
+
+## Using the saved model
+
+```python
+import joblib, pandas as pd
+bundle = joblib.load('model/indie_hit_model.joblib')
+model, threshold, features = bundle['pipeline'], bundle['threshold'], bundle['features']
+# game_df: a DataFrame with one row and the columns listed in `features`
+prob = model.predict_proba(game_df[features])[:, 1][0]
+print('hit probability', prob, '->', 'likely hit' if prob >= threshold else 'unlikely hit')
+```
+
+Load the model with the same scikit-learn version it was saved with (`bundle['sklearn_version']`).
+
+## Limitations
+
+Store pages are scraped today, not on launch day; removed games are missing; reviews only roughly track sales; the hit threshold is a choice; community tags are added after release. The model ranks games by how much their store page resembles past hits. It does not see marketing, streamers or game quality. Full discussion: section 10 of `05_model_training.ipynb`.
+
+## Team
+
+| Member | Responsibilities |
+| --- | --- |
+| Asia Tahir | Steam Store scraper, data cleaning, feature engineering and selection, imputation comparison, Logistic Regression and KNN, saving the model |
+| Malaika Malik | SteamSpy scraper and sampling, EDA and Plotly chart, Random Forest and Gradient Boosting, tuning, test evaluation, limitations analysis |
