@@ -19,7 +19,7 @@ Indie-game-hit-predictor/
 ├── GETTING_STARTED.md            step-by-step: GitHub, Google Colab, who runs what
 ├── requirements.txt
 ├── scraper/
-│   ├── 01_steamspy_scraper.ipynb     Malaika – SteamSpy API (indie list, tags, review counts)
+│   ├── 01_steamspy_scraper.ipynb     Malaika – random game sample from Steam search + SteamSpy API (tags, review counts)
 │   └── 02_steam_store_scraper.ipynb  Asia    – Steam Store hidden JSON API (store page data)
 ├── data/
 │   ├── raw/                      raw scraped CSVs (created by the scrapers)
@@ -37,7 +37,8 @@ Indie-game-hit-predictor/
 
 | Source | What we collect | Limits we respect |
 | --- | --- | --- |
-| [SteamSpy API](https://steamspy.com/api.php) | List of all indie games; per-game community tags, languages, positive/negative review counts | robots.txt allows all; 1 request per second; each game requested once |
+| Steam Store search `store.steampowered.com/search/results/?tags=492&json=1` (the JSON API behind the search page) | Random sample of indie games released 2018 – mid 2024: appid, title, release date text | `/search/` not disallowed in robots.txt; 1 request every 1.5 s |
+| [SteamSpy API](https://steamspy.com/api.php) | Per-game community tags, languages, positive/negative review counts, developer/publisher (hashed) | robots.txt allows all; 1 request per second; each game requested once |
 | Steam Store `store.steampowered.com/api/appdetails` (the JSON API behind store pages) | Type, release date, price, platforms, languages, categories, genres, screenshots, trailers, achievements, age rating, descriptions, minimum PC requirements | `/api/` not disallowed in robots.txt; 1 request every 1.5 s; Steam Web API terms (100,000 calls/day) |
 
 No logins, CAPTCHAs or paywalls are touched. Developer and publisher names are replaced by a SHA-256 hash in the scraper, so **no personal data is stored**.
@@ -51,7 +52,7 @@ Everything runs in **Google Colab** (free, in the browser, nothing to install). 
 
 | Step | Notebook | Run time | Produces |
 | --- | --- | --- | --- |
-| 1 | `scraper/01_steamspy_scraper.ipynb` | ~1.5 h | `data/raw/appids_sample.csv`, `data/raw/steamspy_raw.csv` |
+| 1 | `scraper/01_steamspy_scraper.ipynb` | ~5 min sample + ~1.5 h SteamSpy | `data/raw/steam_search_sample_raw.csv`, `data/raw/appids_sample.csv`, `data/raw/steamspy_raw.csv` |
 | 2 | `scraper/02_steam_store_scraper.ipynb` (can start as soon as `appids_sample.csv` exists) | ~2 h | `data/raw/steam_store_raw.csv` |
 | 3 | `notebooks/03_data_cleaning.ipynb` | < 1 min | `data/clean/indie_games_clean.csv` |
 | 4 | `notebooks/04_eda.ipynb` | ~1 min | charts, `results/tag_hit_rate_interactive.html` |
@@ -63,6 +64,7 @@ The scrapers save after every game. If Colab disconnects, run them again and the
 
 ## Method in short
 
+- **Sampling:** Steam search pages for the Indie tag are fetched in random order; games released 2018-01-01 to 2024-06-30 are kept until 4,500 are collected. (SteamSpy's own indie list was tried first but returns only ~1,000 of the most-owned games, which would bias the sample towards hits.)
 - **Cleaning:** duplicates from retries removed; inner join on `appid`; only released games of type `game`; release dates parsed from several text formats; window 2018-01-01 to 2024-06-30 (every game at least 2.5 years on sale); prices to USD; languages, RAM and storage parsed out of HTML; categories, genres and the 25 most common tags turned into yes/no columns; leaky columns removed.
 - **EDA:** imbalance and hit rate by year, distributions and skew, IQR and Z-score outlier checks (outliers kept, `log1p` in the pipeline), hit rate by price, store-page effort, genres, tags and month, Spearman correlations, interactive Plotly tag chart.
 - **Modelling:** scikit-learn pipelines; TF-IDF + Truncated SVD on the short description (feature extraction); mutual-information feature selection for LR and KNN; median vs KNN imputation compared; Logistic Regression, KNN, Random Forest and HistGradientBoosting compared with a dummy baseline; randomized search tuning; **TimeSeriesSplit (5 folds)** on 2018–2022 games and a final test on 2023–mid 2024 games; PR-AUC as main metric; threshold chosen on out-of-fold predictions; permutation importance, calibration, error analysis and limitations.
@@ -96,4 +98,4 @@ Store pages are scraped today, not on launch day; removed games are missing; rev
 | Member | Responsibilities |
 | --- | --- |
 | Asia Tahir | Steam Store scraper, data cleaning, feature engineering and selection, imputation comparison, Logistic Regression and KNN, saving the model |
-| Malaika Malik | SteamSpy scraper and sampling, EDA and Plotly chart, Random Forest and Gradient Boosting, tuning, test evaluation, limitations analysis |
+| Malaika Malik | Game sampling from Steam search and SteamSpy scraper, EDA and Plotly chart, Random Forest and Gradient Boosting, tuning, test evaluation, limitations analysis |

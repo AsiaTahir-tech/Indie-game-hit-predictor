@@ -27,7 +27,7 @@ For Asia and Malaika. Do the parts in order. Total hands-on time is about 1 hour
 | 1 | Asia | `README.md`, `requirements.txt`, `GETTING_STARTED.md` (replace the auto-made README) | `Add project README and requirements` |
 | 2 | Malaika | `scraper/01_steamspy_scraper.ipynb` | `Add SteamSpy scraper` |
 | 3 | Asia | `scraper/02_steam_store_scraper.ipynb` | `Add Steam Store scraper` |
-| 4 | Malaika | `data/raw/appids_sample.csv`, `data/raw/steamspy_raw.csv` (after running) | `Add raw SteamSpy data` |
+| 4 | Malaika | `data/raw/steam_search_sample_raw.csv`, `data/raw/appids_sample.csv`, `data/raw/steamspy_raw.csv` (after running) | `Add raw SteamSpy data` |
 | 5 | Asia | `data/raw/steam_store_raw.csv` (after running) | `Add raw Steam Store data` |
 | 6 | Asia | `notebooks/03_data_cleaning.ipynb` (after running), `data/clean/indie_games_clean.csv` | `Add cleaning notebook and clean dataset` |
 | 7 | Malaika | `notebooks/04_eda.ipynb` (after running), `results/tag_hit_rate_interactive.html` | `Add EDA notebook` |
@@ -58,7 +58,7 @@ Google Colab runs Python in your browser for free on Google's computers. Nothing
 1. Go to **colab.research.google.com** and sign in with your Google account.
 2. **File → Upload notebook** → choose `scraper/01_steamspy_scraper.ipynb`.
 3. **Runtime → Run all**. When asked, allow access to Google Drive.
-4. After about 1 minute it prints `Saved the appid list for Asia`. Tell Asia to start.
+4. After about 5 minutes it prints `Saved the appid list for Asia`. Tell Asia to start.
 5. Keep the tab open for about 1.5 hours. It prints progress every 100 games.
 
 ### Asia – Steam Store scraper (start when Malaika says the list is saved)
@@ -69,7 +69,7 @@ Google Colab runs Python in your browser for free on Google's computers. Nothing
 ### If Colab disconnects or stops
 Just **Runtime → Run all** again. Finished games are saved and skipped, so it continues where it stopped. If you see many `429 Too Many Requests` messages, the scraper is already slowing down by itself; leave it running.
 
-Tips: keep the laptop plugged in and stop it from sleeping. Colab free sessions can stop after about 90 minutes of no clicking; clicking in the tab now and then helps.
+Tips: keep the laptop plugged in and stop it from sleeping. A free Colab account can run only a limited number of notebooks at once ("Too many sessions"); if that happens, run the second scraper from another Google account and upload `appids_sample.csv` when it asks. Free sessions can also stop after about 90 minutes of no clicking; clicking in the tab now and then helps.
 
 ---
 
@@ -81,7 +81,7 @@ When both raw files exist in `data/raw/`:
 2. **Malaika:** upload and run `notebooks/04_eda.ipynb` (about a minute).
 3. **Model:** upload and run `notebooks/05_model_training.ipynb` (15–30 minutes). It saves the model and the result tables.
 
-If the cleaning notebook ends with fewer than 2,500 games: delete `steamspy_indie_list_raw.csv` and `appids_sample.csv` from `data/raw/`, set `SAMPLE_SIZE` in notebook 01 to 6000, and run both scrapers again. Games already fetched are skipped, so only the new ones are requested.
+If the cleaning notebook ends with fewer than 2,500 games: delete `steam_search_sample_raw.csv` and `appids_sample.csv` from `data/raw/`, set `TARGET_GAMES` in notebook 01 to 6000, and run both scrapers again. Games already fetched are skipped, so only the new ones are requested.
 
 ---
 
