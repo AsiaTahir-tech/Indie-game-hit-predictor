@@ -69,7 +69,7 @@ The scrapers save after every game. If Colab disconnects, run them again and the
 
 ## Web app (Deliverable 3)
 
-**Live app:** _add the Streamlit link here after deploying_
+**Live app:** https://indie-game-hit-predictor.streamlit.app
 
 The app has four pages:
 1. **Predict** – describe a store page (price, languages, platforms, screenshots, trailers, genres, Steam features, tags, short description). The model returns a score, a verdict (likely hit / too close to call / unlikely), how the game ranks against the 4,500 games in our data, and "what if" changes.
