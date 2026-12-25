@@ -1,0 +1,11 @@
+,test set
+model,Random Forest
+threshold,0.387
+PR-AUC,0.3203475894280307
+random baseline PR-AUC (hit rate),0.03642857142857143
+ROC-AUC,0.8727597784851523
+F1,0.27860696517412936
+precision,0.18666666666666668
+recall,0.5490196078431373
+test games,1400
+test hits,51

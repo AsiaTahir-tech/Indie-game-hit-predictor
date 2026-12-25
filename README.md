@@ -30,7 +30,12 @@ Indie-game-hit-predictor/
 │   └── 05_model_training.ipynb   Asia (sections 1–5, 9) + Malaika (sections 6–8, 10)
 ├── model/
 │   └── indie_hit_model.joblib    saved final model (created by notebook 05)
-└── results/                      comparison tables and the interactive Plotly chart
+├── results/                      comparison tables and the interactive Plotly chart
+└── app/                          Deliverable 3 – Streamlit web app
+    ├── backend.py                Asia    – loads the model, validates input, predicts
+    ├── streamlit_app.py          Malaika – pages, form, charts, data & limitations
+    ├── requirements.txt          pinned versions for Streamlit Community Cloud
+    └── data/                     small result tables shown in the app
 ```
 
 ## Data sources
@@ -61,6 +66,25 @@ Everything runs in **Google Colab** (free, in the browser, nothing to install). 
 The scrapers save after every game. If Colab disconnects, run them again and they continue where they stopped.
 
 **Running locally instead of Colab:** `pip install -r requirements.txt`, then open the notebooks with Jupyter from inside their folders (`scraper/` or `notebooks/`); paths resolve to the project root automatically.
+
+## Web app (Deliverable 3)
+
+**Live app:** _add the Streamlit link here after deploying_
+
+The app has four pages:
+1. **Predict** – describe a store page (price, languages, platforms, screenshots, trailers, genres, Steam features, tags, short description). The model returns a score, a verdict (likely hit / too close to call / unlikely), how the game ranks against the 4,500 games in our data, and "what if" changes.
+2. **Findings** – interactive Plotly charts of the main patterns (hit rate by price, languages, trailers, release year, community tags).
+3. **Model** – before/after tuning comparison, test results on 2023 – 2024 games, permutation importance, the imputation and hit-definition comparisons.
+4. **Data & limitations** – where the data came from, the scraping rules, and when not to trust a prediction.
+
+Wrong or missing input never crashes the app: `backend.validate_inputs()` checks every field and shows a clear message (e.g. "Price: “abc” is not a number"); optional fields left empty are filled by the model's training-data median.
+
+**Run it locally:**
+```
+pip install -r app/requirements.txt
+streamlit run app/streamlit_app.py
+```
+**Deploy:** share.streamlit.io → Create app → repository `AsiaTahir-tech/Indie-game-hit-predictor`, branch `main`, main file `app/streamlit_app.py` → Advanced settings → Python 3.12 → Deploy. The model was saved with scikit-learn 1.6.1, so `app/requirements.txt` pins that version.
 
 ## Method in short
 
@@ -97,5 +121,5 @@ Store pages are scraped today, not on launch day; removed games are missing; rev
 
 | Member | Responsibilities |
 | --- | --- |
-| Asia Tahir | Steam Store scraper, data cleaning, feature engineering and selection, imputation comparison, Logistic Regression and KNN, saving the model |
-| Malaika Malik | Game sampling from Steam search and SteamSpy scraper, EDA and Plotly chart, Random Forest and Gradient Boosting, tuning, test evaluation, limitations analysis |
+| Asia Tahir | Steam Store scraper, data cleaning, feature engineering and selection, imputation comparison, Logistic Regression and KNN, saving the model, web-app backend |
+| Malaika Malik | Game sampling from Steam search and SteamSpy scraper, EDA and Plotly chart, Random Forest and Gradient Boosting, tuning, test evaluation, limitations analysis, web-app frontend |

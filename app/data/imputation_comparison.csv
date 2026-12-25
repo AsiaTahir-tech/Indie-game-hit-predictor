@@ -1,0 +1,5 @@
+imputer,model,PR-AUC,PR-AUC std,ROC-AUC
+median,Logistic Regression,0.352,0.0944,0.8477
+median,Random Forest,0.4202,0.0889,0.8774
+knn,Logistic Regression,0.3527,0.095,0.8492
+knn,Random Forest,0.4263,0.0893,0.8754

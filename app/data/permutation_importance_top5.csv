@@ -1,0 +1,6 @@
+feature,label,pr_auc_drop
+price_usd,Price,0.063
+cat_cloud,Steam Cloud saves,0.050
+n_languages,Interface languages,0.050
+n_movies,Trailers,0.039
+about_words,'About this game' length,0.029
